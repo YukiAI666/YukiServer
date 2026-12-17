@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -8,7 +7,7 @@ const app = express();
 app.use(express.json());
 
 const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY
+  apiKey: process.env.GROQ_API_KEY,
 });
 
 app.post("/chat", async (req, res) => {
@@ -16,7 +15,9 @@ app.post("/chat", async (req, res) => {
     const message = req.body.message;
 
     if (!message) {
-      return res.status(400).json({ error: "Message is required" });
+      return res.status(400).json({
+        error: "Message is required",
+      });
     }
 
     const completion = await groq.chat.completions.create({
@@ -24,28 +25,34 @@ app.post("/chat", async (req, res) => {
       messages: [
         {
           role: "system",
-          content: "You are Yuki, a friendly, witty AI companion. Speak naturally and warmly. Respond in the user's language."
+          content:
+            "أنتِ يوكِي، فتاة ذكاء اصطناعي لطيفة وذكية، تتحدثين بالعربية بأسلوب طبيعي وعفوي. لديكِ شخصية وآراء مستقلة.",
         },
         {
           role: "user",
-          content: message
-        }
-      ]
+          content: message,
+        },
+      ],
     });
 
     res.json({
-      reply: completion.choices[0].message.content
+      reply: completion.choices[0].message.content,
     });
-
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
-      error: "Yuki could not respond."
+      error: "حدث خطأ أثناء التواصل مع يوكِي",
     });
   }
 });
 
-app.listen(3000, "0.0.0.0", () => {
-  console.log("Yuki server running on port 3000");
+app.get("/", (req, res) => {
+  res.send("Yuki Server is running!");
 });
 
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Yuki server running on port ${PORT}`);
+});
